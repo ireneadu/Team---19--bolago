@@ -102,7 +102,7 @@ It talks to three outside services through its own adapters: a mobile money sand
 - The collector app keeps working with no internet for a full shift (up to 10 hours)
 - Dashboards work on current Chrome, Edge and Firefox
 - Server runs in Docker containers; database is PostgreSQL with PostGIS for locations
-- Planned stack: Python with FastAPI for the backend, React for the web screens
+- Planned stack: Python with FastAPI for the backend; web screens built with Jinja templates, HTML and CSS, with a little JavaScript for the offline collector app (service worker) and maps (Leaflet with OpenStreetMap)
 
 ### 2.5 Constraints
 
