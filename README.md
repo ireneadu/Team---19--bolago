@@ -52,7 +52,7 @@ Coming with M4 (Week 8), when we add the Dockerfile and docker compose setup.
 | Name | Role |
 |---|---|
 |Nureat Sey Ahmed |Product Owner / Team Lead |
-|Afrifa Owusu Enoch |Architect / Tech Lead |
+|Afrifa Owusu Enoch and Agyeibea Antwi-Baadu |Architect / Tech Lead |
 |Adwoa Asor Gyasi |QA Lead |
 |Ansah Larbi Edward Junior |DevOps / Platform Lead|
 |Francis Akyeaw Amponsah |Security & Privacy Lead |
