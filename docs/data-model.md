@@ -21,7 +21,7 @@ It is a starting guide for the code in `models/`, `schemas/`, `routers/` and `se
 | Households and plans | Household, Plan, Subscription, Payment, ExtraPickup |
 | Trucks and routes | Truck, Collector, Route, Stop, MissedPickup, TruckLocation, PickupRating |
 | Dumping reports | DumpingReport |
-| Recycling | RecyclingRequest |
+| Recycling | RecyclingRequest, RecyclerArea |
 | Messages and records | Notification, AuditLog |
 
 ## 1. People and log in
@@ -37,6 +37,7 @@ Everyone who logs in: households, collectors, dispatchers, recyclers, moderators
 | role | choice | `household`, `collector`, `dispatcher`, `recycler`, `moderator`, `assembly_officer`, `admin` |
 | assembly_id | FK to Assembly, optional | Only for assembly officers, so they see their own assembly's reports |
 | is_active | yes or no | Admins can switch accounts off |
+| consent_accepted_at | date and time | When the person ticked the consent box at sign up (Act 843) |
 
 Stories: US01, and every story that needs a logged in user.
 
@@ -74,7 +75,7 @@ A town or neighbourhood that trucks serve, such as Madina or Adenta. (This can r
 | district | text | District name |
 | region | text | Region name |
 | assembly_id | FK to Assembly | Each area belongs to exactly one assembly |
-| pickup_days | list of days | Days trucks serve this area, for example Tuesday and Friday |
+| pickup_days | list of days | Days trucks serve this area, for example Tuesday and Friday. A subscription can only pick from these |
 
 Stories: US01, US04, US07, US12.
 
@@ -99,12 +100,12 @@ The pickup plans households can choose.
 
 | Field | Type | Meaning |
 |---|---|---|
-| name | text | "Weekly", "Twice a week" or "Pay per pickup" |
-| pickups_per_week | number | 1, 2, or 0 for pay per pickup |
-| price_pesewas | number | Monthly price, or price per pickup |
+| name | text | "Weekly" or "Twice a week" |
+| pickups_per_week | number | 1 or 2 |
+| price_pesewas | number | Monthly price |
 | is_active | yes or no | Admins can stop offering a plan |
 
-Stories: US02.
+Stories: US02. (We do not offer a pay per pickup plan. One off pickups use ExtraPickup.)
 
 ### Subscription
 A household's current plan.
@@ -114,7 +115,7 @@ A household's current plan.
 | household_id | FK to Household | Whose subscription |
 | plan_id | FK to Plan | Which plan |
 | status | choice | `pending_payment`, `active`, `grace`, `paused`, `cancelled` |
-| pickup_days | list of days | For example Tuesday |
+| pickup_days | list of days | For example Tuesday. Must be days the household's area offers (Area.pickup_days) |
 | next_billing_date | date | When the next monthly charge happens |
 | grace_until | date, optional | 7 days after a failed payment. Pickups pause after this |
 
@@ -189,7 +190,7 @@ One house on a route. (This can replace `collection` in the first proposal.)
 |---|---|---|
 | route_id | FK to Route | Which route |
 | household_id | FK to Household | Which house |
-| order | number | Position on the route (1, 2, 3 and so on) |
+| position | number | Place on the route (1, 2, 3 and so on). Not called `order`, because that is a reserved word in SQL |
 | kind | choice | `regular`, `extra`, `redo` |
 | status | choice | `pending`, `done`, `missed` |
 | missed_reason | choice, optional | `gate_locked`, `no_bin_out`, `road_blocked`, `other` |
@@ -217,6 +218,7 @@ Where a truck is, sent by the collector's phone when it has network.
 | Field | Type | Meaning |
 |---|---|---|
 | truck_id | FK to Truck | Which truck |
+| route_id | FK to Route | Which day's route, so only households still waiting on that route can see it |
 | location | point | Where it is |
 | recorded_at | date and time | When the phone recorded it |
 
@@ -229,7 +231,7 @@ The household's star rating after a pickup.
 
 | Field | Type | Meaning |
 |---|---|---|
-| stop_id | FK to Stop | Which pickup |
+| stop_id | FK to Stop, unique | Which pickup. Unique, so each pickup gets only one rating |
 | household_id | FK to Household | Who rated |
 | stars | number, 1 to 5 | The rating |
 
@@ -246,7 +248,7 @@ Stories: US15.
 | location | point | Where it is |
 | note | text, optional | "Bags of waste blocking the drain" |
 | area_id | FK to Area | Area, which tells us the assembly |
-| status | choice | `new`, `duplicate`, `forwarded`, `rejected`, `cleared` |
+| status | choice | `new`, `duplicate`, `forwarded`, `rejected`, `in_progress`, `cleared`. `in_progress` lets the assembly show they have started |
 | duplicate_of_id | FK to DumpingReport, optional | Set when it is within 50 metres of an open report |
 | reviewed_by | FK to User, optional | The moderator |
 | cleared_photo_path | text, optional | Photo from the assembly after clean up |
@@ -268,6 +270,18 @@ Stories: US11, US12, US13.
 | pickup_date | date, optional | Day agreed by the recycler |
 
 The recycler only sees the household's phone number and exact location after accepting.
+
+### RecyclerArea
+Links each recycler to the areas they serve, so they only see plastics pickups there.
+
+| Field | Type | Meaning |
+|---|---|---|
+| recycler_id | FK to User | The recycler |
+| area_id | FK to Area | An area they serve |
+
+Each recycler and area pair appears only once.
+
+Stories: US14.
 
 Stories: US14.
 
@@ -304,7 +318,7 @@ Stories: US12, and payments and route changes.
 * A **User** with role household has one **Household**, which belongs to one **Area**, which belongs to one **Assembly**.
 * A **Household** has one **Subscription** to a **Plan**, and many **Payments**.
 * A **Truck** has many **Routes** (one per day). A **Route** has many **Stops**. Each **Stop** is one **Household**.
-* A **Collector** links a User to a Truck. The truck sends **TruckLocations** during its route.
+* A **Collector** links a User to a Truck. The truck sends **TruckLocations** for each **Route** while it runs.
 * A missed **Stop** can have a **MissedPickup**, which creates a new redo **Stop**.
 * A **DumpingReport** belongs to an **Area**, so we know which **Assembly** to send it to.
 * A **RecyclingRequest** links a **Household** to the recycler who accepted it.
@@ -326,5 +340,18 @@ Stories: US12, and payments and route changes.
 | US11 Report dumping | DumpingReport |
 | US12 Moderate and forward | DumpingReport, AuditLog, Assembly |
 | US13 Assembly updates status | DumpingReport, Notification |
-| US14 Recycling | RecyclingRequest, Notification |
+| US14 Recycling | RecyclingRequest, RecyclerArea, Notification |
 | US15 Track my truck | TruckLocation, Stop, PickupRating, Collector |
+
+## Changes after review (3 December 2026)
+
+Agreed with the Tech Lead after the architecture review:
+
+1. Added RecyclerArea to link recyclers to the areas they serve
+2. Added route_id to TruckLocation
+3. Added consent_accepted_at to User
+4. The area sets the possible pickup days and the subscription picks from them
+5. Renamed Stop.order to position
+6. Added in_progress to DumpingReport status
+7. PickupRating.stop_id is unique (one rating per pickup)
+8. Dropped the pay per pickup plan
