@@ -1,0 +1,5 @@
+body { font-family: system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 1rem; }
+nav { display: flex; justify-content: space-between; margin-bottom: 1rem; }
+input, button { display: block; margin: .5rem 0; padding: .5rem; width: 100%; box-sizing: border-box; }
+input[type=checkbox] { display: inline; width: auto; }
+.error { color: #b00020; }

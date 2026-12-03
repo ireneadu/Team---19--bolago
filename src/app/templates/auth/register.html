@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Register your household</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" action="/register">
+  <input name="full_name" placeholder="Full name" required>
+  <input name="phone" type="tel" placeholder="Phone number, e.g. 024 123 4567" required>
+  <label><input name="consent" type="checkbox" value="true" required>
+    I agree to BolaGo processing my data (Data Protection Act, 2012, Act 843)</label>
+  <button type="submit">Send me a code</button>
+</form>
+{% endblock %}
