@@ -1,7 +1,7 @@
 import enum
 
 
-class Role(str, enum.Enum):
+class Role(enum.StrEnum):
     HOUSEHOLD = "household"
     COLLECTOR = "collector"
     DISPATCHER = "dispatcher"
