@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<p>Hello {{ user.full_name }} ({{ user.role }}).</p>
+{% if user.role == "household" %}
+  <p>Household view goes here (templates/household/).</p>
+{% elif user.role == "collector" %}
+  <p>Collector view goes here (templates/collector/).</p>
+{% elif user.role == "dispatcher" %}
+  <p>Dispatcher view goes here (templates/dispatcher/).</p>
+{% else %}
+  <p>Staff view goes here (templates/staff/).</p>
+{% endif %}
+{% endblock %}
