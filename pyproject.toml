@@ -22,6 +22,11 @@ dev = ["ruff>=0.4", "pytest>=8", "httpx>=0.27"]
 [tool.setuptools.packages.find]
 where = ["src"]
 
+# Include the HTML templates and static files (CSS, JS) when the app is installed,
+# so they exist inside the Docker image too.
+[tool.setuptools.package-data]
+app = ["templates/**/*", "static/**/*"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"
