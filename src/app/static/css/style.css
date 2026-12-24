@@ -1,5 +1,211 @@
-body { font-family: system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 1rem; }
-nav { display: flex; justify-content: space-between; margin-bottom: 1rem; }
-input, button { display: block; margin: .5rem 0; padding: .5rem; width: 100%; box-sizing: border-box; }
-input[type=checkbox] { display: inline; width: auto; }
-.error { color: #b00020; }
+/* BolaGo styles. Colours, fonts and sizes are copied from our Figma design
+   (BolaGo Screen Designs). Please use these variables and classes instead of
+   typing colours by hand, so every screen looks the same. */
+
+/* 1. Design tokens: the colours, fonts and sizes from Figma */
+:root {
+  --navy: #1E3270;          /* main buttons, headings, progress bar */
+  --navy-dark: #0B1B3F;     /* Welcome screen, collector headers */
+  --sky: #6CC7F0;           /* bright buttons (Sign up, Send report) */
+  --sky-tint: #E2F2FC;      /* soft boxes, tags, selected cards */
+  --sky-page: #EAF5FC;      /* page background */
+  --white: #FFFFFF;         /* cards and input boxes */
+  --text: #0F1A33;          /* main text */
+  --text-muted: #4E5D78;    /* small grey text, hints */
+  --border: #C3D6E6;        /* input and card borders */
+  --border-light: #DCE9F3;  /* unfinished progress bar, light lines */
+  --red: #A3322A;           /* errors, "Missed" */
+  --red-tint: #F8E1DE;      /* error box background */
+  --green: #2E9E6A;         /* "Done" ticks */
+
+  --font-heading: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+
+  --radius-button: 14px;
+  --radius-input: 12px;
+  --radius-card: 16px;
+}
+
+/* 2. Page basics */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--text);
+  background: var(--sky-page);
+}
+
+/* Phone width column, like the Figma screens (390px wide) */
+.page,
+body > nav,
+body > main {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 20px 22px;
+}
+
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+nav strong {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  color: var(--navy);
+}
+
+a { color: var(--navy); font-weight: 600; }
+
+h1 {
+  font-family: var(--font-heading);
+  font-size: 23px;
+  font-weight: 700;
+  margin: 8px 0 4px;
+}
+
+h2 {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  margin: 16px 0 8px;
+}
+
+/* 3. Small text */
+.hint, .step {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin: 4px 0;
+}
+
+.step { font-weight: 600; }
+
+/* "Step 1 of 3" progress bar: three bars, the done ones are navy
+   <div class="steps"><span class="done"></span><span></span><span></span></div> */
+.steps {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 14px;
+}
+
+.steps span {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border-light);
+}
+
+.steps span.done { background: var(--navy); }
+
+/* 4. Form fields (Figma component "Field") */
+label, .label {
+  display: block;
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+input, select, textarea {
+  display: block;
+  width: 100%;
+  height: 50px;
+  margin-top: 6px;
+  padding: 0 14px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--text);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-input);
+}
+
+textarea { height: auto; padding: 12px 14px; }
+
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--sky);
+  border-color: var(--navy);
+}
+
+input[type="checkbox"] {
+  display: inline;
+  width: auto;
+  height: auto;
+  margin: 0 8px 0 0;
+}
+
+/* 5. Buttons (Figma components "Button/Primary", "Secondary", "Accent").
+   A plain <button> looks like Button/Primary. */
+button, .btn {
+  display: block;
+  width: 100%;
+  height: 54px;
+  margin-top: 18px;
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  line-height: 54px;
+  color: var(--white);
+  background: var(--navy);
+  border: none;
+  border-radius: var(--radius-button);
+  cursor: pointer;
+}
+
+.btn-secondary {
+  color: var(--navy);
+  background: var(--white);
+  border: 1.5px solid var(--border);
+}
+
+.btn-accent {
+  color: var(--navy-dark);
+  background: var(--sky);
+}
+
+/* 6. Cards, tags and messages */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  margin-top: 14px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--navy);
+  background: var(--sky-tint);
+  border-radius: 99px;
+}
+
+.note {
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--navy);
+  background: var(--sky-tint);
+  border-radius: var(--radius-input);
+}
+
+.error {
+  padding: 12px 14px;
+  font-size: 14px;
+  color: var(--red);
+  background: var(--red-tint);
+  border-radius: var(--radius-input);
+}
+
+/* 7. Map box (sign up pin, report dumping, truck tracking) */
+#map {
+  height: 220px;
+  margin-top: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--sky-tint);
+}
